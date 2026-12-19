@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="爸妈生活小帮手：姓氏祝福生成器、微信手机清理教程、防骗短信识别。大字、高对比、无需登录，工具都在本机浏览器运行。" />
+<link rel="icon" href="data:," />
+<title>爸妈生活小帮手 · 姓氏祝福 / 手机清理 / 防骗识别</title>
+<style>
+:root{
+--bg:#ffffff;
+--ink:#1a1a1a;
+--muted:#444444;
+--red:#b3001b;
+--red-dark:#8f0015;
+--gold:#b8860b;
+--gold-soft:#fdf3d7;
+--line:#d9d9d9;
+--panel:#fafafa;
+--ok:#0b6e2f;
+--warn:#9a5b00;
+--danger:#b3001b;
+--focus:#005fcc;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#141414;
+--ink:#f5f5f5;
+--muted:#cfcfcf;
+--red:#ff5a6e;
+--red-dark:#ff8595;
+--gold:#e8b93e;
+--gold-soft:#2b2410;
+--line:#3d3d3d;
+--panel:#1e1e1e;
+--ok:#4ade80;
+--warn:#fbbf24;
+--danger:#ff5a6e;
+--focus:#7db8ff;
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0;
+background:var(--bg);
+color:var(--ink);
+font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+font-size:20px;
+line-height:1.65;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px 56px}
+header.site{
+background:var(--red);
+color:#fff;
+text-align:center;
+padding:30px 18px 24px;
+}
+@media (prefers-color-scheme: dark){ header.site{background:#7a0a18}}
+header.site h1{margin:0;font-size:40px;line-height:1.25;letter-spacing:.04em}
+header.site p{margin:8px 0 0;font-size:20px;color:#ffe9a8}
+nav.tabs{
+display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+margin:22px 0 8px;
+}
+nav.tabs button{
+appearance:none;border:3px solid var(--red);background:var(--bg);color:var(--red-dark);
+font:inherit;font-size:21px;font-weight:700;
+padding:14px 6px;border-radius:14px;cursor:pointer;min-height:64px;
+}
+nav.tabs button[aria-selected="true"]{background:var(--red);color:#fff}
+@media (prefers-color-scheme: dark){
+nav.tabs button{color:var(--red)}
+nav.tabs button[aria-selected="true"]{background:#7a0a18;color:#fff;border-color:#ff8595}
+}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+section.tool{display:none;padding-top:14px}
+section.tool.active{display:block}
+h2{font-size:30px;margin:14px 0 6px;line-height:1.35}
+h3{font-size:24px;margin:30px 0 8px;line-height:1.4}
+.lead{color:var(--muted);margin:0 0 20px}
+label.field{display:block;font-weight:700;font-size:22px;margin:18px 0 8px}
+input[type="text"],textarea{
+width:100%;font:inherit;color:var(--ink);background:var(--bg);
+border:3px solid var(--ink);border-radius:12px;padding:14px 16px;
+}
+input[type="text"]{font-size:28px;text-align:center;letter-spacing:.2em}
+textarea{font-size:20px;min-height:150px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.chips button{
+appearance:none;font:inherit;font-size:20px;cursor:pointer;
+background:var(--gold-soft);color:var(--ink);
+border:2px solid var(--gold);border-radius:999px;
+min-width:56px;min-height:52px;padding:8px 16px;
+}
+.seg{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px}
+.seg button{
+appearance:none;font:inherit;font-size:20px;font-weight:700;cursor:pointer;
+background:var(--bg);color:var(--ink);
+border:3px solid var(--line);border-radius:12px;
+min-height:56px;padding:10px 20px;
+}
+.seg button[aria-pressed="true"]{border-color:var(--red);color:var(--red-dark);background:var(--gold-soft)}
+@media (prefers-color-scheme: dark){.seg button[aria-pressed="true"]{color:var(--red)}}
+.btn-row{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+.btn{
+appearance:none;font:inherit;font-size:22px;font-weight:700;cursor:pointer;
+border-radius:14px;min-height:64px;padding:14px 30px;
+border:3px solid var(--red);background:var(--red);color:#fff;flex:1 1 200px;
+}
+@media (prefers-color-scheme: dark){.btn{background:#7a0a18;border-color:#ff8595}}
+.btn.secondary{background:var(--bg);color:var(--red-dark)}
+@media (prefers-color-scheme: dark){.btn.secondary{color:var(--red)}}
+.error{display:none;color:var(--danger);font-weight:700;margin:10px 0 0}
+.error.show{display:block}
+.toast{display:none;font-weight:700;color:var(--ok);margin:6px 0 0}
+.toast.show{display:block}
+
+/* 祝福卡片 */
+.card{
+display:none;margin:26px auto 6px;max-width:560px;text-align:center;
+background:#a3001a;color:#fff;border:4px solid #d4a017;border-radius:20px;
+padding:36px 28px 32px;
+box-shadow:0 6px 24px rgba(0,0,0,.18);
+}
+.card.show{display:block}
+.card.seal{
+width:118px;height:118px;margin:0 auto 18px;border:4px solid #f2c94c;border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+font-size:58px;font-weight:700;color:#ffe9a8;line-height:1;
+font-family:"Songti SC","SimSun","Noto Serif CJK SC",serif;
+}
+.card.occ{color:#ffe9a8;font-size:19px;letter-spacing:.35em;margin:0 0 12px}
+.card.text{
+font-size:28px;line-height:1.75;margin:0;font-weight:700;
+font-family:"Songti SC","SimSun","Noto Serif CJK SC",serif;
+}
+.card.foot{margin:20px 0 0;color:#ffd9de;font-size:17px}
+
+/* 步骤清单 */
+ol.steps{list-style:none;margin:18px 0;padding:0;counter-reset:step}
+ol.steps li{
+counter-increment:step;display:flex;gap:16px;align-items:flex-start;
+background:var(--panel);border:2px solid var(--line);border-radius:14px;
+padding:18px;margin:0 0 14px;
+}
+ol.steps li::before{
+content:counter(step);flex:0 0 auto;
+width:48px;height:48px;border-radius:50%;
+background:var(--red);color:#fff;font-weight:700;font-size:24px;
+display:flex;align-items:center;justify-content:center;line-height:1;
+}
+@media (prefers-color-scheme: dark){ ol.steps li::before{background:#7a0a18}}
+ol.steps.t{font-weight:700;font-size:22px}
+ol.steps.d{color:var(--muted)}
+ol.steps.path{font-weight:700;color:var(--red-dark)}
+@media (prefers-color-scheme: dark){ ol.steps.path{color:var(--red)}}
+.note{
+border:3px solid var(--gold);background:var(--gold-soft);
+border-radius:14px;padding:16px 20px;margin:22px 0;
+}
+.note strong{color:var(--red-dark)}
+@media (prefers-color-scheme: dark){.note strong{color:var(--gold)}}
+ul.plain{margin:10px 0;padding-left:1.3em}
+ul.plain li{margin:8px 0}
+
+/* 防骗结果 */
+.result{display:none;border-radius:16px;padding:22px;margin:24px 0;border:4px solid var(--line)}
+.result.show{display:block}
+.result.high{border-color:var(--danger)}
+.result.mid{border-color:var(--warn)}
+.result.low{border-color:var(--ok)}
+.result.level{font-size:30px;font-weight:700;margin:0 0 6px;line-height:1.4}
+.result.high.level{color:var(--danger)}
+.result.mid.level{color:var(--warn)}
+.result.low.level{color:var(--ok)}
+.result ul{margin:12px 0;padding-left:1.3em}
+.result li{margin:8px 0}
+.result.hit{font-weight:700}
+footer{
+border-top:2px solid var(--line);margin-top:44px;padding-top:20px;
+color:var(--muted);font-size:18px;text-align:center;
+}
+@media (max-width:560px){
+body{font-size:19px}
+header.site h1{font-size:32px}
+nav.tabs button{font-size:19px;padding:12px 2px}
+h2{font-size:26px}
+.card.text{font-size:25px}
+}
+</style>
+</head>
+<body>
+<header class="site">
+<h1>爸妈生活小帮手</h1>
+<p>大字看得清 · 不用登录 · 免费使用</p>
+</header>
+
+<div class="wrap">
+<nav class="tabs" role="tablist" aria-label="工具选择">
+<button type="button" role="tab" id="tab-bless" aria-selected="true" aria-controls="panel-bless">姓氏祝福</button>
+<button type="button" role="tab" id="tab-clean" aria-selected="false" aria-controls="panel-clean">手机清理</button>
+<button type="button" role="tab" id="tab-scam" aria-selected="false" aria-controls="panel-scam">防骗识别</button>
+</nav>
+
+<!-- 工具一：姓氏祝福生成器 -->
+<section class="tool active" id="panel-bless" role="tabpanel" aria-labelledby="tab-bless">
+<h2>姓氏祝福生成器</h2>
+<p class="lead">输入自家姓氏，马上生成一句专属祝福语，可以复制下来发到微信群里。</p>
+
+<label class="field" for="surname">第一步：输入姓氏</label>
+<input type="text" id="surname" maxlength="4" placeholder="例如：王" autocomplete="off" />
+<div class="chips" aria-label="常见姓氏快捷选择">
+<button type="button" data-surname="王">王</button>
+<button type="button" data-surname="李">李</button>
+<button type="button" data-surname="张">张</button>
+<button type="button" data-surname="刘">刘</button>
+<button type="button" data-surname="陈">陈</button>
+<button type="button" data-surname="杨">杨</button>
+<button type="button" data-surname="黄">黄</button>
+<button type="button" data-surname="赵">赵</button>
+<button type="button" data-surname="周">周</button>
+<button type="button" data-surname="吴">吴</button>
+<button type="button" data-surname="徐">徐</button>
+<button type="button" data-surname="孙">孙</button>
+</div>
+<p class="error" id="surname-error">请先输入姓氏，比如「王」。</p>
+
+<p class="field" id="occ-label">第二步：选个场合</p>
+<div class="seg" role="group" aria-labelledby="occ-label">
+<button type="button" data-occ="daily" aria-pressed="true">日常祝福</button>
+<button type="button" data-occ="spring" aria-pressed="false">春节拜年</button>
+<button type="button" data-occ="birthday" aria-pressed="false">生日寿辰</button>
+<button type="button" data-occ="home" aria-pressed="false">乔迁新居</button>
+</div>
+
+<div class="btn-row">
+<button type="button" class="btn" id="btn-generate">生成祝福</button>
+<button type="button" class="btn secondary" id="btn-again" hidden>换一句</button>
+<button type="button" class="btn secondary" id="btn-copy" hidden>复制文案</button>
+</div>
+<p class="toast" id="copy-toast" role="status">已复制！打开微信，长按输入框点「粘贴」就能发送。</p>
+
+<div class="card" id="bless-card" aria-live="polite">
+<div class="seal" id="card-seal">王</div>
+<p class="occ" id="card-occ">日常祝福</p>
+<p class="text" id="card-text"></p>
+<p class="foot">— 爸妈生活小帮手 —</p>
+</div>
+</section>
+
+<!-- 工具二：手机清理教程 -->
+<section class="tool" id="panel-clean" role="tabpanel" aria-labelledby="tab-clean">
+<h2>手机清理教程：微信占地方怎么办</h2>
+<p class="lead">手机提示「存储空间不足」，多半是微信里的照片、视频攒太多了。跟着下面一步一步来，不用装任何清理软件。</p>
+
+<h3>清理微信存储（约 3 分钟）</h3>
+<ol class="steps">
+<li><div><span class="t">打开微信，点右下角「我」</span><br /><span class="d">就是平时看朋友圈、钱包的那个页面。</span></div></li>
+<li><div><span class="t">点「设置」</span><br /><span class="d">在页面下方，齿轮图标那一行。</span></div></li>
+<li><div><span class="t">点「通用」</span><br /><span class="d">进去之后往下滑，找到「存储空间」。</span></div></li>
+<li><div><span class="t">点「存储空间」，等它算完</span><br /><span class="d">页面会显示微信一共占了多少地方，稍等几秒。</span></div></li>
+<li><div><span class="t">先点「清理缓存」</span><br /><span class="d">缓存是临时文件，<span class="path">清掉不影响聊天记录</span>，放心点。</span></div></li>
+<li><div><span class="t">再点「聊天记录」后面的「管理」</span><br /><span class="d">这里能看到每个群、每个好友占了多少。占得最多的通常是家族群、广场舞群的视频。</span></div></li>
+<li><div><span class="t">勾选不要的，点「清理」</span><br /><span class="d">只勾已经看过、不再需要的。拿不准的先别删，问问儿女。</span></div></li>
+</ol>
+
+<div class="note">
+<strong>重要提醒：</strong>「清理缓存」不会删聊天记录；但在「聊天记录管理」里清理，会把那个群的照片、视频删掉，删了就找不回来。孙辈的照片、重要凭证，先存到手机相册或发给儿女备份，再清理。
+</div>
+
+<h3>关掉自动下载，少攒垃圾</h3>
+<p>群里别人发的照片视频，微信默认会自动下载到手机，越攒越多。关掉以后，只下载您点开看的：</p>
+<ol class="steps">
+<li><div><span class="t">微信里点「我」→「设置」→「通用」</span></div></li>
+<li><div><span class="t">点「照片、视频、文件和通话」</span></div></li>
+<li><div><span class="t">把「自动下载」开关关掉</span><br /><span class="d">关掉后，群里的视频要您点一下才下载，不占地方，也不费流量。</span></div></li>
+</ol>
+
+<h3>三个「不要」</h3>
+<ul class="plain">
+<li><strong>不要</strong>安装来路不明的「手机清理大师」「加速器」，很多是广告甚至骗局，微信自带的清理就够了。</li>
+<li><strong>不要</strong>点短信、弹窗里「您的手机内存已满，点此清理」的链接，那是假的。</li>
+<li><strong>不要</strong>为了腾地方删掉微信重装，聊天记录会全没了。</li>
+</ul>
+<p class="lead">不同手机、不同微信版本，按钮位置可能略有差别，找不到时让儿女帮忙看一眼即可。</p>
+</section>
+
+<!-- 工具三：防骗短信识别 -->
+<section class="tool" id="panel-scam" role="tabpanel" aria-labelledby="tab-scam">
+<h2>防骗短信识别</h2>
+<p class="lead">收到拿不准的短信，把内容粘贴到下面，帮您看看有没有骗局的常见套路。<strong>短信内容只在您自己的手机/电脑浏览器里分析，不会上传到任何地方。</strong></p>
+
+<label class="field" for="sms">把短信内容粘贴到这里</label>
+<textarea id="sms" placeholder="例如：您的账户已被冻结，请立即点击链接……"></textarea>
+
+<div class="chips" aria-label="示例短信">
+<button type="button" data-sample="0">看个例子：冒充银行</button>
+<button type="button" data-sample="1">看个例子：冒充快递</button>
+<button type="button" data-sample="2">看个例子：正常通知</button>
+</div>
+<p class="error" id="sms-error">请先粘贴短信内容，或者点上面的例子试试。</p>
+
+<div class="btn-row">
+<button type="button" class="btn" id="btn-check">帮我看看</button>
+<button type="button" class="btn secondary" id="btn-clear">清空重填</button>
+</div>
+
+<div class="result" id="scam-result" aria-live="polite"></div>
+
+<div class="note">
+<strong>记住三句话：</strong>不点短信里的链接；不把验证码告诉任何人；拿不准先打 <strong>96110</strong>（全国反诈专线）问一问，或者问儿女。真银行、真公安不会让您把钱转到「安全账户」。
+</div>
+</section>
+
+<footer>
+<p>爸妈生活小帮手 · 三个工具都在您的浏览器里运行，不收集、不上传任何内容。</p>
+</footer>
+</div>
+
+<script>
+(function () {
+"use strict";
+
+/* ---------- 页签切换 ---------- */
+var tabs = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
+function selectTab(btn) {
+tabs.forEach(function (b) {
+var on = b === btn;
+b.setAttribute("aria-selected", on? "true": "false");
+document.getElementById(b.getAttribute("aria-controls")).classList.toggle("active", on);
+});
+}
+tabs.forEach(function (b) {
+b.addEventListener("click", function () { selectTab(b);});
+});
+
+/* ---------- 工具一：姓氏祝福 ---------- */
+var TEMPLATES = {
+daily: [
+"{s}家有福，{s}家有喜，{s}家灯火照团圆。愿{s}家人身体健康，笑口常开，日子越过越红火！",
+"一姓{s}，一生福。愿{s}家老少平安，事事顺心，福气一年比一年多！",
+"{s}家门前福星照，{s}家屋里喜气绕。祝{s}家人健康长寿，幸福安康！",
+"山高水长，{s}家兴旺。愿{s}家人出门遇贵人，在家享天伦，福寿双全！",
+"{s}字当头福满门，{s}家上下一条心。祝{s}家人和和美美，万事如意！"
+],
+spring: [
+"新春到，{s}家笑，{s}家灯笼高高照。祝{s}家人新年大吉，福星高照，财源滚滚来！",
+"爆竹声声辞旧岁，{s}家户户迎新春。愿{s}家人新的一年身体硬朗，心想事成！",
+"{s}家年夜饭，团圆又美满。祝{s}家老少新春快乐，平安喜乐，万事胜意！",
+"春风送暖入{s}家，福禄寿喜全到家。给{s}家人拜年啦：新年好，福气到！"
+],
+birthday: [
+"福如东海长流水，寿比南山不老松。祝{s}家寿星生日快乐，健康长寿，笑口常开！",
+"{s}家有寿星，福气满堂庭。愿老人家身体硬朗，儿孙绕膝，年年有今日，岁岁有今朝！",
+"一碗长寿面，满堂儿孙情。祝{s}家长辈福寿安康，松柏长青，生日快乐！",
+"寿桃献{s}家，福星照晚霞。愿寿星心情好、胃口好、身体好，天天都是好日子！"
+],
+home: [
+"{s}家乔迁新居，福地生辉。祝{s}家人住得舒心，过得红火，日子节节高！",
+"新房新气象，{s}家福满堂。愿{s}家人安居乐业，邻里和睦，笑声不断！",
+"门迎百福，{s}家纳千祥。祝{s}家人乔迁大吉，家宅平安，福气常驻！",
+"搬进新家，{s}家更兴旺。祝{s}家人身体健康，生活美满，好运连连！"
+]
+};
+var OCC_LABEL = { daily: "日常祝福", spring: "春节拜年", birthday: "生日寿辰", home: "乔迁新居"};
+
+var surnameInput = document.getElementById("surname");
+var surnameError = document.getElementById("surname-error");
+var card = document.getElementById("bless-card");
+var cardSeal = document.getElementById("card-seal");
+var cardOcc = document.getElementById("card-occ");
+var cardText = document.getElementById("card-text");
+var btnAgain = document.getElementById("btn-again");
+var btnCopy = document.getElementById("btn-copy");
+var copyToast = document.getElementById("copy-toast");
+var occ = "daily";
+var lastIndex = -1;
+var currentText = "";
+
+document.querySelectorAll(".seg button[data-occ]").forEach(function (b) {
+b.addEventListener("click", function () {
+occ = b.getAttribute("data-occ");
+document.querySelectorAll(".seg button[data-occ]").forEach(function (x) {
+x.setAttribute("aria-pressed", x === b? "true": "false");
+});
+lastIndex = -1;
+if (card.classList.contains("show")) generate();
+});
+});
+
+document.querySelectorAll("[data-surname]").forEach(function (b) {
+b.addEventListener("click", function () {
+surnameInput.value = b.getAttribute("data-surname");
+generate();
+});
+});
+
+function cleanSurname() {
+var s = surnameInput.value.replace(/\s+/g, "");
+if (s.length > 1 && s.charAt(s.length - 1) === "家") s = s.slice(0, -1);
+return s;
+}
+
+function generate() {
+var s = cleanSurname();
+if (!s) {
+surnameError.classList.add("show");
+surnameInput.focus();
+return;
+}
+surnameError.classList.remove("show");
+copyToast.classList.remove("show");
+var list = TEMPLATES[occ];
+var i = Math.floor(Math.random() * list.length);
+if (list.length > 1 && i === lastIndex) i = (i + 1) % list.length;
+lastIndex = i;
+currentText = list[i].split("{s}").join(s);
+cardSeal.textContent = s;
+cardSeal.style.fontSize = s.length > 1? "40px": "58px";
+cardOcc.textContent = OCC_LABEL[occ];
+cardText.textContent = currentText;
+card.classList.add("show");
+btnAgain.hidden = false;
+btnCopy.hidden = false;
+}
+
+document.getElementById("btn-generate").addEventListener("click", generate);
+btnAgain.addEventListener("click", generate);
+surnameInput.addEventListener("keydown", function (e) {
+if (e.key === "Enter") generate();
+});
+
+btnCopy.addEventListener("click", function () {
+if (!currentText) return;
+function done() { copyToast.classList.add("show");}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(currentText).then(done, function () { fallbackCopy();});
+} else {
+fallbackCopy();
+}
+function fallbackCopy() {
+var ta = document.createElement("textarea");
+ta.value = currentText;
+ta.style.position = "fixed";
+ta.style.opacity = "0";
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand("copy"); done();} catch (e) { /* 复制失败时卡片文字仍可长按选取 */}
+document.body.removeChild(ta);
+}
+});
+
+/* ---------- 工具三：防骗短信识别（纯本地规则） ---------- */
+var RULES = [
+{ re: /安全账户|转账|汇款|打款|转到.*账户/, w: 3, label: "让您转账汇款", why: "真银行、真公安绝不会让您把钱转到所谓「安全账户」，这是骗局最典型的特征。"},
+{ re: /公安|检察院|法院|涉嫌|洗钱|通缉|逮捕|案件/, w: 3, label: "冒充公检法吓唬人", why: "公检法办案不会用短信通知，更不会在电话里让您转账配合调查。"},
+{ re: /屏幕共享|共享屏幕|下载.*(app|APP|软件)|安装.*(app|APP|软件)|远程操作/, w: 3, label: "让您下载软件或共享屏幕", why: "一旦共享屏幕或装了对方的软件，您的验证码和银行卡信息就全被看走了。"},
+{ re: /刷单|返利|兼职.*赚钱|垫付/, w: 3, label: "刷单返利类套路", why: "先给小甜头、后让大额垫付，是刷单诈骗的固定剧本。"},
+{ re: /验证码/, w: 2, label: "提到验证码", why: "验证码等于银行卡密码，任何人索要都不能给，包括自称银行、客服的人。"},
+{ re: /https?:\/\/|www\.|\.cn\b|\.com\b|\.top\b|\.xyz\b|点击链接|点此|链接/, w: 2, label: "带链接让您点", why: "短信里的链接常通向假冒网站，点进去填的账号密码会被偷走。"},
+{ re: /冻结|停机|注销|征信|黑名单|限制.*账户/, w: 2, label: "用冻结、停机、征信威胁", why: "制造恐慌催您马上操作，是骗子常用的施压手段。"},
+{ re: /中奖|领奖|补贴|退税|退款|红包.*领取|奖金/, w: 2, label: "中奖、补贴、退款诱饵", why: "天上不会掉馅饼，领奖先交钱、先填银行卡的都是骗局。"},
+{ re: /快递.*(丢失|损坏|理赔|异常)|理赔|客服.*退款/, w: 2, label: "冒充快递或客服理赔", why: "快递理赔请走官方 App 或官方电话，短信链接里的「客服」多半是假的。"},
+{ re: /贷款|额度|免息|低息|放款/, w: 2, label: "低息贷款诱饵", why: "正规贷款不会用短信群发，更不会先收手续费、保证金。"},
+{ re: /换了号码|新号码|我是.*领导|我是你儿子|我是你女儿|手机丢了/, w: 2, label: "冒充熟人换号", why: "「换了新号码」后开口借钱的，先打旧号码或视频核实本人。"},
+{ re: /立即|马上|限时|逾期|24小时|尽快处理|过期作废/, w: 1, label: "催您马上处理", why: "越是催得急，越要先停下来核实——正规机构会给您留核实的时间。"},
+{ re: /1[3-9]\d{9}/, w: 1, label: "留了私人手机号", why: "正规机构短信一般不留私人手机号让您回拨联系。"}
+];
+
+var SAMPLES = [
+"您的账户涉嫌洗钱已被冻结，请立即将资金转入安全账户配合调查，并提供短信验证码，点击链接 www.example-bank.top 处理，逾期将移交公安机关。",
+"您好，您的包裹在运输途中丢失，现可申请双倍理赔，请点击链接填写银行卡信息领取退款，客服电话 13800000000。",
+"各位居民：明天下午 3 点在社区活动室开展免费量血压活动，欢迎参加。社区居委会"
+];
+
+var smsInput = document.getElementById("sms");
+var smsError = document.getElementById("sms-error");
+var result = document.getElementById("scam-result");
+
+document.querySelectorAll("[data-sample]").forEach(function (b) {
+b.addEventListener("click", function () {
+smsInput.value = SAMPLES[Number(b.getAttribute("data-sample"))];
+smsError.classList.remove("show");
+checkSms();
+});
+});
+
+document.getElementById("btn-clear").addEventListener("click", function () {
+smsInput.value = "";
+result.className = "result";
+result.innerHTML = "";
+smsError.classList.remove("show");
+smsInput.focus();
+});
+
+function escapeHtml(t) {
+return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function checkSms() {
+var text = smsInput.value.trim();
+if (!text) {
+smsError.classList.add("show");
+smsInput.focus();
+return;
+}
+smsError.classList.remove("show");
+var hits = RULES.filter(function (r) { return r.re.test(text);});
+var score = hits.reduce(function (sum, r) { return sum + r.w;}, 0);
+
+var levelClass, levelText, advice;
+if (score >= 5) {
+levelClass = "high";
+levelText = "危险：高度疑似诈骗短信";
+advice = "不要点链接、不要回拨短信里的电话、不要转账、不要给验证码。直接删掉这条短信；如果已经转了钱，马上打 110，并拨打 96110 反诈专线。";
+} else if (score >= 2) {
+levelClass = "mid";
+levelText = "可疑：有诈骗的常见套路";
+advice = "先别按短信说的做。要核实的话，自己查官方电话（比如银行卡背面的号码）打过去问，不要用短信里留的电话和链接。拿不准就打 96110 问一问，或先问儿女。";
+} else {
+levelClass = "low";
+levelText = "暂时没发现明显套路";
+advice = "这条短信没命中常见诈骗话术，但也不能保证百分之百安全。只要涉及转账、验证码、点链接填银行卡信息，就先停下来，通过官方渠道核实。";
+}
+
+var html = '<p class="level">' + escapeHtml(levelText) + "</p>";
+if (hits.length) {
+html += "<p>发现这些可疑之处：</p><ul>";
+hits.forEach(function (r) {
+html += '<li><span class="hit">' + escapeHtml(r.label) + "。</span>" + escapeHtml(r.why) + "</li>";
+});
+html += "</ul>";
+}
+html += "<p><strong>建议：</strong>" + escapeHtml(advice) + "</p>";
+result.className = "result show " + levelClass;
+result.innerHTML = html;
+result.scrollIntoView({ behavior: "smooth", block: "nearest"});
+}
+
+document.getElementById("btn-check").addEventListener("click", checkSms);
+})();
+</script>
+</body>
+</html>
